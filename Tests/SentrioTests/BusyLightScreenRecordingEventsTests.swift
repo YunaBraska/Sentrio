@@ -35,6 +35,46 @@ final class BusyLightScreenRecordingEventsTests: XCTestCase {
         ]))
     }
 
+    func test_reusedAddressAcceptsVideoMetadataBeforeStartConfirmation() {
+        XCTAssertTrue(isRecording([
+            "-[SCCaptureSession dealloc]:387 session=0x1a",
+            "-[SCCaptureSession startWithCompletionHandler:]:1212 session=0x1a",
+            "-[RPClient captureSessionDidChange:withScreenAspectRatio:]:2486 client=0x2b captureSession=0x1a aspectRatio=1.209110",
+            "Success starting new stream=0x1a",
+        ]))
+    }
+
+    func test_videoAspectRatioAfterStartConfirmationActivatesWithoutWaitingForFrames() {
+        XCTAssertTrue(isRecording([
+            "Success starting new stream=0x1a",
+            "-[RPClient captureSessionDidChange:withScreenAspectRatio:]:2486 client=0x2b captureSession=0x1a aspectRatio=1.000000",
+            "Health: captureSession=0x1a streamID=<private> screenframeCount=0 _screenTimeSeconds=0.000000",
+        ]))
+    }
+
+    func test_healthWithPriorVideoTimestampRecoversAnUnchangingScreen() {
+        XCTAssertTrue(isRecording([
+            "Health: captureSession=0x1a streamID=<private> screenframeCount=0 _audioFrameCount=0 _screenTimeSeconds=783439.100012",
+        ]))
+    }
+
+    func test_startAndAudioLogsWithoutVideoDoNotActivateSignal() {
+        XCTAssertFalse(isRecording([
+            "Success starting new stream=0x1a",
+            "-[RPClient captureSessionDidChange:withScreenAspectRatio:]:2486 client=0x2b captureSession=0x1a aspectRatio=0.000000",
+            "Health: captureSession=0x1a streamID=<private> screenframeCount=0 _audioFrameCount=100 _screenTimeSeconds=0.000000",
+            "-[RPClient captureSessionDidChange:withScreenAspectRatio:]:2486 client=0x2b captureSession=0x3c aspectRatio=1.000000",
+        ]))
+    }
+
+    func test_lateVideoMetadataAfterStopCannotReactivateStream() {
+        XCTAssertFalse(isRecording([
+            "Success starting new stream=0x1a",
+            "-[SCCaptureSession stopAndInvalidateWithStreamData:userStopped:]:1337 session=0x1a",
+            "-[RPClient captureSessionDidChange:withScreenAspectRatio:]:2486 client=0x2b captureSession=0x1a aspectRatio=1.000000",
+        ]))
+    }
+
     func test_emptyOrMalformedEvidenceDoesNotActivateSignal() {
         XCTAssertFalse(isRecording([]))
         XCTAssertFalse(isRecording([

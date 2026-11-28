@@ -29,6 +29,11 @@ Current signals include:
 
 Signals are best-effort and depend on available macOS APIs.
 
+- Microphone and media activity use Core Audio's active input and output streams. If process activity is unavailable,
+  microphone detection falls back to the default input device.
+- Screen recording currently checks the presence of the macOS Screenshot helper. The helper can run without a
+  recording, and other apps can capture the screen without starting it. Do not rely on this signal alone for a BusyLight rule.
+
 ## Rules
 
 Each rule has:

@@ -18,125 +18,41 @@ final class BusyLightSignalsMonitor: ObservableObject {
         musicPlaying: false
     )
 
-    private let microphone: BusyLightMicrophoneMonitor?
     private let camera: BusyLightCameraMonitor?
     private let screenRecording: BusyLightScreenRecordingMonitor?
-    private let playback: BusyLightPlaybackMonitor?
+    private let audioActivity: BusyLightAudioActivityMonitor?
     private var cancellables = Set<AnyCancellable>()
 
     init(audio: AudioManager, mode: RuntimeMode = .live) {
         guard mode == .live else {
-            microphone = nil
             camera = nil
             screenRecording = nil
-            playback = nil
+            audioActivity = nil
             return
         }
 
-        let microphone = BusyLightMicrophoneMonitor(audio: audio)
         let camera = BusyLightCameraMonitor()
         let screenRecording = BusyLightScreenRecordingMonitor()
-        let playback = BusyLightPlaybackMonitor(audio: audio)
+        let audioActivity = BusyLightAudioActivityMonitor(audio: audio)
 
-        self.microphone = microphone
         self.camera = camera
         self.screenRecording = screenRecording
-        self.playback = playback
+        self.audioActivity = audioActivity
 
-        microphone.$isMicrophoneInUse
+        audioActivity.$signals
             .combineLatest(camera.$isCameraInUse, screenRecording.$isScreenRecordingInUse)
-            .combineLatest(playback.$isPlaybackInUse)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] left, playback in
-                let (mic, cam, screen) = left
-                self?.signals = BusyLightSignals(
-                    microphoneInUse: mic,
-                    cameraInUse: cam,
+            .map { audio, camera, screen in
+                BusyLightSignals(
+                    microphoneInUse: audio.microphone,
+                    cameraInUse: camera,
                     screenRecordingInUse: screen,
-                    musicPlaying: playback
+                    musicPlaying: audio.playback
                 )
             }
-            .store(in: &cancellables)
-    }
-}
-
-// MARK: - Microphone
-
-private final class BusyLightMicrophoneMonitor: ObservableObject {
-    @Published private(set) var isMicrophoneInUse = false
-
-    private let audio: AudioManager
-    private var cancellables = Set<AnyCancellable>()
-    private var listener: AudioListenerToken?
-
-    init(audio: AudioManager) {
-        self.audio = audio
-
-        audio.$defaultInput
+            .removeDuplicates()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] device in
-                self?.installListener(for: device)
-            }
+            .sink { [weak self] signals in self?.signals = signals }
             .store(in: &cancellables)
-
-        installListener(for: audio.defaultInput)
-    }
-
-    deinit {
-        removeListener()
-    }
-
-    private struct AudioListenerToken {
-        let objectID: AudioObjectID
-        var address: AudioObjectPropertyAddress
-        let block: AudioObjectPropertyListenerBlock
-    }
-
-    private func installListener(for device: AudioDevice?) {
-        removeListener()
-        guard let device else {
-            isMicrophoneInUse = false
-            return
-        }
-
-        let objectID = AudioObjectID(device.id)
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
-
-        guard AudioObjectHasProperty(device.id, &address) else {
-            isMicrophoneInUse = false
-            return
-        }
-
-        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            DispatchQueue.main.async { self?.refresh(deviceID: device.id) }
-        }
-
-        AudioObjectAddPropertyListenerBlock(objectID, &address, .main, block)
-        listener = AudioListenerToken(objectID: objectID, address: address, block: block)
-        refresh(deviceID: device.id)
-    }
-
-    private func removeListener() {
-        guard var token = listener else { return }
-        AudioObjectRemovePropertyListenerBlock(token.objectID, &token.address, .main, token.block)
-        listener = nil
-    }
-
-    private func refresh(deviceID: AudioDeviceID) {
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
-
-        var running: UInt32 = 0
-        var size = UInt32(MemoryLayout<UInt32>.size)
-        let ok = AudioObjectGetPropertyData(deviceID, &address, 0, nil, &size, &running) == noErr
-        isMicrophoneInUse = ok && running != 0
     }
 }
 
@@ -173,8 +89,9 @@ private final class BusyLightCameraMonitor: ObservableObject {
                 self?.refresh()
             }
         }
-        CMIOObjectAddPropertyListenerBlock(systemObjectID, &address, .main, block)
-        systemListener = block
+        if CMIOObjectAddPropertyListenerBlock(systemObjectID, &address, .main, block) == noErr {
+            systemListener = block
+        }
     }
 
     private func removeSystemListener() {
@@ -227,7 +144,10 @@ private final class BusyLightCameraMonitor: ObservableObject {
     }
 
     private func refresh() {
-        isCameraInUse = listDevices().contains(where: { isDeviceRunningSomewhere(deviceID: $0) })
+        let active = listDevices().contains(where: { isDeviceRunningSomewhere(deviceID: $0) })
+        if isCameraInUse != active {
+            isCameraInUse = active
+        }
     }
 
     private func listDevices() -> [CMIODeviceID] {
@@ -249,7 +169,7 @@ private final class BusyLightCameraMonitor: ObservableObject {
             CMIOObjectGetPropertyData(systemObjectID, &address, 0, nil, dataSize, &used, buf.baseAddress)
         }
         guard status == noErr else { return [] }
-        return devices
+        return Array(devices.prefix(Int(used) / MemoryLayout<CMIODeviceID>.size))
     }
 
     private func isDeviceRunningSomewhere(deviceID: CMIODeviceID) -> Bool {
@@ -268,23 +188,33 @@ private final class BusyLightCameraMonitor: ObservableObject {
     }
 }
 
-// MARK: - Playback (default output activity)
+// MARK: - Core Audio input and playback activity
 
-private final class BusyLightPlaybackMonitor: ObservableObject {
-    @Published private(set) var isPlaybackInUse = false
+private final class BusyLightAudioActivityMonitor: ObservableObject {
+    struct Signals: Equatable {
+        var microphone = false
+        var playback = false
+    }
 
+    @Published private(set) var signals = Signals()
+
+    private let audio: AudioManager
     private var timer: Timer?
     private var consecutiveActiveSamples = 0
     private var consecutiveInactiveSamples = 0
 
     private static let activationSamplesRequired = 2
     private static let deactivationSamplesRequired = 3
-    init(audio _: AudioManager) {
+
+    init(audio: AudioManager) {
+        self.audio = audio
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.refresh()
         }
-        timer?.tolerance = 0.2
+        timer.tolerance = 0.2
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 
     deinit {
@@ -292,30 +222,34 @@ private final class BusyLightPlaybackMonitor: ObservableObject {
     }
 
     private func refresh() {
+        let activity = readProcessActivity()
+        // Older macOS versions can report the default input's device activity without process-level data.
+        let microphone = activity?.input ?? audio.defaultInput.map {
+            let running = uint32Property(objectID: $0.id, selector: kAudioDevicePropertyDeviceIsRunningSomewhere) ?? 0
+            return running != 0
+        } ?? false
+        let next = Signals(microphone: microphone, playback: playbackState(outputActive: activity?.output == true))
+        if signals != next {
+            signals = next
+        }
+    }
+
+    private func playbackState(outputActive: Bool) -> Bool {
         if hasNowPlayingSignal() {
             consecutiveActiveSamples = Self.activationSamplesRequired
             consecutiveInactiveSamples = 0
-            if !isPlaybackInUse {
-                isPlaybackInUse = true
-            }
-            return
+            return true
         }
 
-        let processActivity = hasActiveAudioOutputProcess()
-        if processActivity {
-            consecutiveActiveSamples += 1
+        if outputActive {
+            consecutiveActiveSamples = min(consecutiveActiveSamples + 1, Self.activationSamplesRequired)
             consecutiveInactiveSamples = 0
-            if !isPlaybackInUse, consecutiveActiveSamples >= Self.activationSamplesRequired {
-                isPlaybackInUse = true
-            }
-            return
+            return signals.playback || consecutiveActiveSamples == Self.activationSamplesRequired
         }
 
-        consecutiveInactiveSamples += 1
+        consecutiveInactiveSamples = min(consecutiveInactiveSamples + 1, Self.deactivationSamplesRequired)
         consecutiveActiveSamples = 0
-        if isPlaybackInUse, consecutiveInactiveSamples >= Self.deactivationSamplesRequired {
-            isPlaybackInUse = false
-        }
+        return signals.playback && consecutiveInactiveSamples < Self.deactivationSamplesRequired
     }
 
     private func hasNowPlayingSignal() -> Bool {
@@ -337,44 +271,26 @@ private final class BusyLightPlaybackMonitor: ObservableObject {
         return false
     }
 
-    private func hasActiveAudioOutputProcess() -> Bool {
-        let ownPID = Int32(ProcessInfo.processInfo.processIdentifier)
+    private func readProcessActivity() -> BusyLightAudioActivity? {
+        guard let processObjectIDs = processObjectIDs() else { return nil }
+        var activity = BusyLightAudioActivity()
+        let ownPID = ProcessInfo.processInfo.processIdentifier
 
-        for processObjectID in processObjectIDs() {
-            let outputRunning = uint32Property(
-                objectID: processObjectID,
-                selector: kAudioProcessPropertyIsRunningOutput
+        for objectID in processObjectIDs {
+            activity.include(
+                inputRunning: uint32Property(objectID: objectID, selector: kAudioProcessPropertyIsRunningInput),
+                outputRunning: uint32Property(objectID: objectID, selector: kAudioProcessPropertyIsRunningOutput),
+                processID: int32Property(objectID: objectID, selector: kAudioProcessPropertyPID),
+                ownProcessID: ownPID
             )
-
-            let ioRunning = uint32Property(
-                objectID: processObjectID,
-                selector: kAudioProcessPropertyIsRunning
-            )
-
-            let pid = int32Property(
-                objectID: processObjectID,
-                selector: kAudioProcessPropertyPID
-            )
-
-            let bundleID = stringProperty(
-                objectID: processObjectID,
-                selector: kAudioProcessPropertyBundleID
-            )
-
-            if BusyLightPlaybackProcessFilter.isActiveOutputProcess(
-                outputRunning: outputRunning,
-                ioRunning: ioRunning,
-                processID: pid,
-                ownProcessID: ownPID,
-                bundleID: bundleID
-            ) {
-                return true
+            if activity.input, activity.output {
+                break
             }
         }
-        return false
+        return activity
     }
 
-    private func processObjectIDs() -> [AudioObjectID] {
+    private func processObjectIDs() -> [AudioObjectID]? {
         let systemObjectID = AudioObjectID(kAudioObjectSystemObject)
         var address = AudioObjectPropertyAddress(
             mSelector: kAudioHardwarePropertyProcessObjectList,
@@ -384,7 +300,7 @@ private final class BusyLightPlaybackMonitor: ObservableObject {
 
         var dataSize: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(systemObjectID, &address, 0, nil, &dataSize) == noErr else {
-            return []
+            return nil
         }
 
         let count = Int(dataSize) / MemoryLayout<AudioObjectID>.size
@@ -396,8 +312,8 @@ private final class BusyLightPlaybackMonitor: ObservableObject {
             guard let baseAddress = buffer.baseAddress else { return -1 }
             return AudioObjectGetPropertyData(systemObjectID, &address, 0, nil, &usedSize, baseAddress)
         }
-        guard status == noErr else { return [] }
-        return processIDs
+        guard status == noErr else { return nil }
+        return Array(processIDs.prefix(Int(usedSize) / MemoryLayout<AudioObjectID>.size))
     }
 
     private func uint32Property(
@@ -430,24 +346,6 @@ private final class BusyLightPlaybackMonitor: ObservableObject {
         let status = AudioObjectGetPropertyData(objectID, &address, 0, nil, &size, &value)
         guard status == noErr else { return nil }
         return value
-    }
-
-    private func stringProperty(
-        objectID: AudioObjectID,
-        selector: AudioObjectPropertySelector
-    ) -> String? {
-        var address = AudioObjectPropertyAddress(
-            mSelector: selector,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        var value: Unmanaged<CFString>?
-        var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
-        let status = withUnsafeMutablePointer(to: &value) { ptr in
-            AudioObjectGetPropertyData(objectID, &address, 0, nil, &size, ptr)
-        }
-        guard status == noErr, let value else { return nil }
-        return value.takeRetainedValue() as String
     }
 }
 

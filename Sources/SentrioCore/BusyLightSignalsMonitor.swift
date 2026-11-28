@@ -23,7 +23,11 @@ final class BusyLightSignalsMonitor: ObservableObject {
     private let audioActivity: BusyLightAudioActivityMonitor?
     private var cancellables = Set<AnyCancellable>()
 
-    init(audio: AudioManager, mode: RuntimeMode = .live) {
+    init(
+        audio: AudioManager,
+        mode: RuntimeMode = .live,
+        screenRecordingEnabled: AnyPublisher<Bool, Never> = Just(false).eraseToAnyPublisher()
+    ) {
         guard mode == .live else {
             camera = nil
             screenRecording = nil
@@ -32,7 +36,7 @@ final class BusyLightSignalsMonitor: ObservableObject {
         }
 
         let camera = BusyLightCameraMonitor()
-        let screenRecording = BusyLightScreenRecordingMonitor()
+        let screenRecording = BusyLightScreenRecordingMonitor(enabled: screenRecordingEnabled)
         let audioActivity = BusyLightAudioActivityMonitor(audio: audio)
 
         self.camera = camera
@@ -362,8 +366,25 @@ private final class BusyLightScreenRecordingMonitor: ObservableObject {
 
     private var observers: [NSObjectProtocol] = []
     private var refreshTimer: Timer?
+    #if !SENTRIO_APP_STORE
+        private var eventTimer: DispatchSourceTimer?
+        private var enabledObservation: AnyCancellable?
+        private var samplingID: UUID?
+    #endif
 
-    init() {
+    init(enabled: AnyPublisher<Bool, Never>) {
+        #if !SENTRIO_APP_STORE
+            if ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 {
+                enabledObservation = enabled.removeDuplicates()
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] enabled in self?.updateEventSampling(enabled: enabled) }
+                return
+            }
+        #endif
+        observeScreenshotHelper()
+    }
+
+    private func observeScreenshotHelper() {
         let nc = NSWorkspace.shared.notificationCenter
         observers.append(nc.addObserver(
             forName: NSWorkspace.didLaunchApplicationNotification,
@@ -382,6 +403,7 @@ private final class BusyLightScreenRecordingMonitor: ObservableObject {
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             self?.refresh()
         }
+        refreshTimer?.tolerance = 0.2
         refresh()
     }
 
@@ -391,11 +413,52 @@ private final class BusyLightScreenRecordingMonitor: ObservableObject {
             nc.removeObserver(o)
         }
         refreshTimer?.invalidate()
+        #if !SENTRIO_APP_STORE
+            eventTimer?.cancel()
+        #endif
     }
 
     private func refresh() {
-        isScreenRecordingInUse = NSWorkspace.shared.runningApplications.contains { app in
+        setRecording(NSWorkspace.shared.runningApplications.contains { app in
             BusyLightScreenRecordingProcess.isScreenRecordingUI(bundleIdentifier: app.bundleIdentifier)
+        })
+    }
+
+    private func setRecording(_ active: Bool) {
+        if isScreenRecordingInUse != active {
+            isScreenRecordingInUse = active
         }
     }
+
+    #if !SENTRIO_APP_STORE
+        private func updateEventSampling(enabled: Bool) {
+            eventTimer?.cancel()
+            eventTimer = nil
+            samplingID = nil
+            guard enabled else {
+                setRecording(false)
+                return
+            }
+
+            let id = UUID()
+            samplingID = id
+            let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(
+                label: "com.sentrio.busylight.screen-recording",
+                qos: .utility
+            ))
+            timer.setEventHandler { [weak self] in
+                // The service normally reports activity every five seconds. Bound the read so
+                // a missed stop or service restart cannot leave the signal permanently on.
+                let since = Date().addingTimeInterval(-14)
+                let count = try? BusyLightScreenRecordingEvents.activeSessionCount(since: since)
+                DispatchQueue.main.async { [weak self] in
+                    guard let self, samplingID == id else { return }
+                    setRecording((count ?? 0) > 0)
+                }
+            }
+            timer.schedule(deadline: .now(), repeating: .seconds(3), leeway: .milliseconds(500))
+            eventTimer = timer
+            timer.resume()
+        }
+    #endif
 }

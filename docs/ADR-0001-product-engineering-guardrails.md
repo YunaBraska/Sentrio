@@ -73,6 +73,7 @@ This ADR records non-negotiable guardrails for all future changes.
 - The `music` signal is presented to users as **Media activity**.
 - Detection is best-effort based on available system signals; it is not guaranteed per-app media playback truth.
 - Any stronger detection mode that requires extra permissions must be explicit and opt-in.
+- On macOS 27 and later, the direct build checks recent macOS video capture events only while BusyLight or its local API is enabled. This read requires an administrator account, retains no log entries and adds no app permissions. The App Store build cannot read these events from its sandbox.
 
 10. BusyLight API port input is strict integer UX.
 

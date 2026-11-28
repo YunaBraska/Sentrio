@@ -31,8 +31,10 @@ Signals are best-effort and depend on available macOS APIs.
 
 - Microphone and media activity use Core Audio's active input and output streams. If process activity is unavailable,
   microphone detection falls back to the default input device.
-- Screen recording currently checks the presence of the macOS Screenshot helper. The helper can run without a
-  recording, and other apps can capture the screen without starting it. Do not rely on this signal alone for a BusyLight rule.
+- On macOS 27 and later, the direct build checks recent screen capture events while BusyLight or its local API is
+  enabled. Reading these events requires a macOS administrator account. The signal can take a few seconds to update.
+  The App Store build and older macOS versions still use the Screenshot helper as a best-effort indicator for the
+  built-in recorder. That indicator may miss shares in other apps or remain on after a recording.
 
 ## Rules
 

@@ -92,6 +92,15 @@ final class AppState: ObservableObject {
 
     // MARK: – Preferences window
 
+    func registerPreferencesWindow(_ window: NSWindow) {
+        guard preferencesWindow == nil else { return }
+        preferencesWindow = window
+        window.contentMinSize = PreferencesView.minimumSize
+        window.setContentSize(PreferencesView.defaultSize)
+        window.center()
+        window.isReleasedWhenClosed = false
+    }
+
     func openPreferences(_ pane: PreferencesPane? = nil) {
         if let pane {
             preferencesPane = pane
@@ -106,11 +115,8 @@ final class AppState: ObservableObject {
             let controller = NSHostingController(rootView: view)
             let win = NSWindow(contentViewController: controller)
             win.title = L10n.tr("prefs.window.title")
-            win.setContentSize(NSSize(width: 540, height: 680))
-            win.styleMask = [.titled, .closable]
-            win.center()
-            win.isReleasedWhenClosed = false
-            preferencesWindow = win
+            win.styleMask = [.titled, .closable, .resizable]
+            registerPreferencesWindow(win)
         }
         NSApp.activate(ignoringOtherApps: true)
         preferencesWindow?.makeKeyAndOrderFront(nil)

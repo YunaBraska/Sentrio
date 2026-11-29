@@ -12,6 +12,9 @@ enum PreferencesPane: String, Hashable {
 // MARK: – Root
 
 struct PreferencesView: View {
+    static let defaultSize = CGSize(width: 540, height: 680)
+    static let minimumSize = CGSize(width: 480, height: 500)
+
     enum RenderMode {
         case native
         case screenshot
@@ -35,7 +38,14 @@ struct PreferencesView: View {
 
     var body: some View {
         settingsContainer
-            .frame(width: 540, height: 680)
+            .frame(
+                minWidth: Self.minimumSize.width,
+                idealWidth: Self.defaultSize.width,
+                maxWidth: .infinity,
+                minHeight: Self.minimumSize.height,
+                idealHeight: Self.defaultSize.height,
+                maxHeight: .infinity
+            )
             .background(SentrioChromeBackground().ignoresSafeArea())
             .tint(SentrioVisualStyle.accent)
             .background(
@@ -46,6 +56,10 @@ struct PreferencesView: View {
                         window.titlebarAppearsTransparent = true
                         window.styleMask.insert(.fullSizeContentView)
                         window.isMovableByWindowBackground = true
+                        if renderMode == .native {
+                            window.styleMask.insert(.resizable)
+                            appState.registerPreferencesWindow(window)
+                        }
                     },
                     onChange: { active in
                         isWindowActive = active
@@ -337,22 +351,19 @@ private struct PriorityTab: View {
                                         ))
                                 Divider().padding(.leading, 52)
                             }
-                        }
-                    }
-                    .frame(minHeight: 80)
 
-                    // ── Disabled section ─────────────────────────────────
-                    if !disabledUIDs.isEmpty {
-                        Divider()
-                        sectionHeader(L10n.tr("prefs.disabled.section.title"), titleColor: .orange)
-                        Divider()
-                        VStack(spacing: 0) {
-                            ForEach(disabledUIDs, id: \.self) { uid in
-                                DisabledRow(uid: uid, isOutput: isOutput)
-                                Divider().padding(.leading, 52)
+                            if !disabledUIDs.isEmpty {
+                                Divider()
+                                sectionHeader(L10n.tr("prefs.disabled.section.title"), titleColor: .orange)
+                                Divider()
+                                ForEach(disabledUIDs, id: \.self) { uid in
+                                    DisabledRow(uid: uid, isOutput: isOutput)
+                                    Divider().padding(.leading, 52)
+                                }
                             }
                         }
                     }
+                    .frame(minHeight: 80)
                 }
             }
             .frame(minHeight: 200)

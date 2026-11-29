@@ -130,7 +130,13 @@ final class BusyLightEngine: ObservableObject {
         self.settings = settings
         runtimeMode = mode
         usb = BusyLightUSBClient(mode: mode == .live ? .live : .isolated)
-        monitor = BusyLightSignalsMonitor(audio: audio, mode: mode == .live ? .live : .isolated)
+        monitor = BusyLightSignalsMonitor(
+            audio: audio,
+            mode: mode == .live ? .live : .isolated,
+            screenRecordingEnabled: settings.$busyLightEnabled.combineLatest(settings.$busyLightAPIEnabled)
+                .map { $0 || $1 }
+                .eraseToAnyPublisher()
+        )
 
         usb.$devices
             .receive(on: DispatchQueue.main)

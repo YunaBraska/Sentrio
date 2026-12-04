@@ -12,6 +12,11 @@ on:
       - doc/**
       - .github/workflows/product-pages.yml
   workflow_dispatch:
+    inputs:
+      sparkle_replay:
+        description: Reuse the signed candidate for the installed update test.
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -22,6 +27,52 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'workflow_dispatch' || !inputs.sparkle_replay
     uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@c50354ba274461b06a13b961d219629d3bb57ae2
     with:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  sparkle_replay:
+    if: github.event_name == 'workflow_dispatch' && inputs.sparkle_replay
+    runs-on: macos-15
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+          ref: d00a1d748ea163539d6519e249084caf563fce02
+          path: product
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: YunaBraska/YunaBraska
+          ref: 89f6c0cf807a42bf66a8f9c98daec5202df1cd56
+          persist-credentials: false
+          sparse-checkout: .github/scripts/macos
+          path: workflows
+      - name: Download signed packages
+        shell: sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh run download 47366866360 --name build-workspace --dir "$RUNNER_TEMP/candidate"
+          gh release download 2026.12.1 --dir "$RUNNER_TEMP/baseline" --pattern appcast.xml
+          asset=$(python3 workflows/.github/scripts/macos/sparkle-upgrade.py --read-feed "$RUNNER_TEMP/baseline/appcast.xml")
+          gh release download 2026.12.1 --dir "$RUNNER_TEMP/baseline" --pattern "$asset"
+      - name: Verify the installed upgrade
+        shell: sh
+        run: |
+          set -eu
+          python3 workflows/.github/scripts/macos/sparkle-upgrade.py \
+            --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" \
+            --profile product/.github/macos-upgrade-profile.json --report "$RUNNER_TEMP/upgrade-proof"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: macos-sparkle-preflight
+          path: ${{ runner.temp }}/upgrade-proof
+          retention-days: 7

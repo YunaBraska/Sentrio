@@ -4,6 +4,10 @@ name: 🏷️ CD · Release
 on:
   workflow_dispatch:
     inputs:
+      macos_preflight:
+        description: Test the signed macOS update without publishing anything.
+        default: false
+        type: boolean
       force:
         description: Force.
         required: true
@@ -16,9 +20,10 @@ permissions:
 
 jobs:
   release:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@ae39d5fc06cfe92e903872f97ab96548ddf3736a
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@6049a079f3f1c26b84610a887fc7679822531e52
     with:
       force: ${{ inputs.force }}
+      macos_preflight: ${{ inputs.macos_preflight }}
       app_store_app_name: Sentrio
       app_store_bundle_id: berlin.yuna.sentrio
       macos_update_public_key: ${{ vars.MACOS_UPDATE_PUBLIC_KEY }}

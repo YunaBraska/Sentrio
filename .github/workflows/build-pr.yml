@@ -1,16 +1,12 @@
 name: "🔍 CI · Pull Request"
 
 on:
+  # Main requires this check on every PR. A path filter leaves it pending.
   pull_request:
     types:
       - opened
       - synchronize
       - reopened
-    paths-ignore:
-      - README.md
-      - docs/**
-      - doc/**
-      - .github/workflows/product-pages.yml
   workflow_dispatch:
 
 permissions:

@@ -12,10 +12,8 @@ description: Install Sentrio from Homebrew or a signed direct macOS download.
 
 <section id="homebrew" class="install-step">
   <h2>Homebrew</h2>
-  <p>Add and trust the tap once, then install the cask.</p>
-  <pre><code>brew tap yunabraska/tap
-brew trust yunabraska/tap
-brew install --cask sentrio</code></pre>
+  <p>Install the Sentrio cask by its full name.</p>
+  <pre><code>brew install --cask yunabraska/tap/sentrio</code></pre>
 </section>
 
 <section class="install-step">

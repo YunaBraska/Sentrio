@@ -2,6 +2,10 @@
 
 Use these notes as the starting point for the App Review Information field in App Store Connect. Replace the version and contact details there before submission.
 
+To prepare a fresh Store build from `main` without a public release, run the
+Snapshot workflow with `app_store_candidate=true`. The shared workflow checks
+and uploads the signed package. It does not submit it for App Review.
+
 ## Reviewer Journey
 
 1. Launch Sentrio. The app appears in the menu bar.

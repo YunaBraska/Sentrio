@@ -6,7 +6,7 @@ description: Help for routing, BusyLight automation and saved settings.
 
 <header class="page-heading">
   <p class="eyebrow">Documentation</p>
-  <h1>Set it up once. Know where to look later.</h1>
+  <h1>Set your microphone and speaker priorities.</h1>
   <p>Learn the app from the menu bar outward. The help covers device routing, BusyLight behavior and keeping a working configuration safe.</p>
 </header>
 

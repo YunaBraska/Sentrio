@@ -1,6 +1,6 @@
 title: Sentrio
 product: Sentrio
-description: Predictable audio routing and BusyLight automation for macOS.
+description: Set separate priorities for your Mac’s microphones and speakers. Sentrio switches to your preferred available devices when you connect or disconnect them.
 repository: https://github.com/YunaBraska/Sentrio
 support: https://github.com/YunaBraska/Sentrio/issues
 accent: "#1769e0"

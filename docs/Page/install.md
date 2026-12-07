@@ -6,7 +6,7 @@ description: Install Sentrio from Homebrew or a signed direct macOS download.
 
 <header class="page-heading">
   <p class="eyebrow">Get Sentrio</p>
-  <h1>Install the app. Keep the setup.</h1>
+  <h1>Install Sentrio on your Mac.</h1>
   <p>Sentrio supports macOS 13 and later. Choose Homebrew for a command-line install or download the signed application directly.</p>
 </header>
 

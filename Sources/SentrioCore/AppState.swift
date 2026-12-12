@@ -9,6 +9,8 @@ final class AppState: ObservableObject {
     let rules: RulesEngine
     let busyLight: BusyLightEngine
 
+    @Published var preferencesPane: PreferencesPane
+
     private var preferencesWindow: NSWindow?
     private var cancellables = Set<AnyCancellable>()
 
@@ -19,6 +21,8 @@ final class AppState: ObservableObject {
         busyLight: BusyLightEngine? = nil,
         bindIntegrationBridge: Bool = true
     ) {
+        preferencesPane = UserDefaults.standard.string(forKey: "preferencesPane")
+            .flatMap(PreferencesPane.init(rawValue:)) ?? .output
         self.settings = settings
         self.audio = audio
         let resolvedRules = rules ?? RulesEngine(audio: audio, settings: settings)
@@ -39,9 +43,9 @@ final class AppState: ObservableObject {
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
 
-        // Keep window chrome in sync with localization changes
-        settings.$appLanguage
-            .sink { [weak self] _ in self?.preferencesWindow?.title = L10n.tr("prefs.window.title") }
+        $preferencesPane
+            .dropFirst()
+            .sink { pane in UserDefaults.standard.set(pane.rawValue, forKey: "preferencesPane") }
             .store(in: &cancellables)
 
         // Open Preferences when the app is reopened from macOS.
@@ -88,7 +92,20 @@ final class AppState: ObservableObject {
 
     // MARK: – Preferences window
 
-    func openPreferences() {
+    func registerPreferencesWindow(_ window: NSWindow) {
+        guard preferencesWindow == nil else { return }
+        preferencesWindow = window
+        window.contentMinSize = PreferencesView.minimumSize
+        window.setContentSize(PreferencesView.defaultSize)
+        window.center()
+        window.isReleasedWhenClosed = false
+    }
+
+    func openPreferences(_ pane: PreferencesPane? = nil) {
+        if let pane {
+            preferencesPane = pane
+        }
+
         if preferencesWindow == nil {
             let view = PreferencesView()
                 .environmentObject(settings)
@@ -98,14 +115,11 @@ final class AppState: ObservableObject {
             let controller = NSHostingController(rootView: view)
             let win = NSWindow(contentViewController: controller)
             win.title = L10n.tr("prefs.window.title")
-            win.setContentSize(NSSize(width: 520, height: 620))
-            win.styleMask = [.titled, .closable, .miniaturizable]
-            win.center()
-            win.isReleasedWhenClosed = false
-            preferencesWindow = win
+            win.styleMask = [.titled, .closable, .resizable]
+            registerPreferencesWindow(win)
         }
-        preferencesWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        preferencesWindow?.makeKeyAndOrderFront(nil)
     }
 
     @objc private func reopenApp() {

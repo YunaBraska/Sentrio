@@ -4,12 +4,12 @@
 
 BusyLight controls a USB status light from app signals and rules.
 
-![Preferences - Busy Light tab](../screenshots/generated/preferences_busy_light.png)
+![Settings - Busy Light tab](../screenshots/generated/preferences_busy_light.png)
 
 ## Setup
 
 1. Connect a supported BusyLight USB device.
-2. Open **Preferences -> BusyLight**.
+2. Open **Settings -> BusyLight**.
 3. Enable BusyLight.
 4. Enable rules for automatic mode.
 5. On first detection after app start, Sentrio runs a short hello sequence before normal rules/manual action apply.
@@ -28,6 +28,13 @@ Current signals include:
 - Media activity
 
 Signals are best-effort and depend on available macOS APIs.
+
+- Microphone and media activity use Core Audio's active input and output streams. If process activity is unavailable,
+  microphone detection falls back to the default input device.
+- On macOS 27 and later, the direct build checks recent screen capture events while BusyLight or its local API is
+  enabled. Reading these events requires a macOS administrator account. The signal can take a few seconds to update.
+  The App Store build and older macOS versions still use the Screenshot helper as a best-effort indicator for the
+  built-in recorder. That indicator may miss shares in other apps or remain on after a recording.
 
 ## Rules
 

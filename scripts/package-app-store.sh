@@ -7,6 +7,7 @@ app_name='Sentrio'
 version=$1
 build_number=$2
 workspace_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
+sh "${workspace_dir}/scripts/validate-app-store-version.sh" "${version}" "${build_number}"
 build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sentrio-app-store.XXXXXX")
 dist_dir="${workspace_dir}/dist/app-store"
 app_dir="${dist_dir}/${app_name}.app"
@@ -42,7 +43,29 @@ if strings "${contents_dir}/MacOS/${app_name}" | grep -q '/usr/sbin/system_profi
   exit 1
 fi
 
-find "${arm64_bin}" -maxdepth 1 -type d -name '*.bundle' -exec cp -R {} "${contents_dir}/Resources/" \;
+find "${arm64_bin}" -maxdepth 1 -type d -name '*.bundle' -exec sh -c '
+  destination=$1
+  shift
+  for resource_bundle do
+    bundle_destination="${destination}/$(basename "${resource_bundle}")"
+    ditto "${resource_bundle}" "${bundle_destination}"
+    if test ! -f "${bundle_destination}/Contents/Info.plist" && test -f "${bundle_destination}/Info.plist"; then
+      mkdir -p "${bundle_destination}/Contents/Resources"
+      mv "${bundle_destination}/Info.plist" "${bundle_destination}/Contents/Info.plist"
+      find "${bundle_destination}" -mindepth 1 -maxdepth 1 ! -name Contents -exec mv {} "${bundle_destination}/Contents/Resources/" \;
+    fi
+    bundle_info="${bundle_destination}/Contents/Info.plist"
+    test -f "${bundle_info}"
+    bundle_id=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "${bundle_info}" 2>/dev/null || :)
+    if test -z "${bundle_id}"; then
+      bundle_name=$(basename "${bundle_destination}" .bundle)
+      bundle_suffix=$(printf '%s' "${bundle_name}" | tr '[:upper:]_' '[:lower:]-')
+      test -n "${bundle_suffix}"
+      /usr/libexec/PlistBuddy -c "Delete :CFBundleIdentifier" "${bundle_info}" 2>/dev/null || :
+      /usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string ${APP_STORE_BUNDLE_ID}.${bundle_suffix}" "${bundle_info}"
+    fi
+  done
+' sh "${contents_dir}/Resources" {} +
 find "${arm64_bin}" -maxdepth 1 -type d -name '*.appintents' -exec sh -c '
   destination=$1
   shift
@@ -52,6 +75,18 @@ find "${arm64_bin}" -maxdepth 1 -type d -name '*.appintents' -exec sh -c '
     fi
   done
 ' sh "${contents_dir}/Resources" {} +
+find "${contents_dir}/Resources" -type f -path '*.bundle/Contents/Resources/*.lproj/InfoPlist.strings' -exec sh -c '
+  destination=$1
+  shift
+  for source do
+    localization_dir=${source%/InfoPlist.strings}
+    localization=${localization_dir##*/}
+    mkdir -p "${destination}/${localization}"
+    cp "${source}" "${destination}/${localization}/InfoPlist.strings"
+  done
+' sh "${contents_dir}/Resources" {} +
+cp "${workspace_dir}/scripts/PrivacyInfo.xcprivacy" "${contents_dir}/Resources/PrivacyInfo.xcprivacy"
+cp "${workspace_dir}/scripts/container-migration.plist" "${contents_dir}/Resources/container-migration.plist"
 
 icon_source="${workspace_dir}/Assets.xcassets/AppIcon.appiconset"
 test -d "${icon_source}"

@@ -6,26 +6,23 @@
     <meta name="description" content="{{ page.description | default: site.description | escape }}">
     <title>{{ page.title | default: site.product | escape }} | {{ site.product | escape }}</title>
     <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+    {% if site.data.product_catalog %}<link rel="stylesheet" href="{{ '/assets/portfolio.css' | relative_url }}">{% endif %}
   </head>
   <body class="theme-{{ site.color_scheme | default: 'light' }}" style="--accent: {{ site.accent }}; --accent-soft: {{ site.accent_soft }};">
     <a class="skip-link" href="#content">Skip to content</a>
     <header class="site-header">
       <div class="container header-content">
-        <a class="brand" href="{{ '/' | relative_url }}">{{ site.product }}</a>
+        <div class="product-row">
+          <a class="brand" href="{{ '/' | relative_url }}">{{ site.product }}</a>
+          {% if site.data.product_catalog %}{% include product-labels.html %}{% endif %}
+        </div>
         <nav aria-label="Primary navigation">
           <a href="{{ '/' | relative_url }}">Overview</a>
           <a href="{{ '/documentation.html' | relative_url }}">Documentation</a>
           <a href="{{ '/install.html' | relative_url }}">Get the app</a>
-          <details class="product-menu">
-            <summary>More apps</summary>
-            <div class="product-menu-panel">
-              <a href="https://yunabraska.github.io/Aven/"><strong>Aven</strong><span>Voice companion for focused work</span></a>
-              <a href="https://yunabraska.github.io/pearch_ha/"><strong>PearchHA</strong><span>Home Assistant in the menu bar</span></a>
-              <a href="https://yunabraska.github.io/podlord/"><strong>PodLord</strong><span>Kubernetes control center</span></a>
-              <a href="https://yunabraska.github.io/Sentrio/"><strong>Sentrio</strong><span>Audio and BusyLight control</span></a>
-              <a href="https://yunabraska.github.io/SquadSpeak/"><strong>SquadSpeak</strong><span>Private voice and chat</span></a>
-            </div>
-          </details>
+          {% if site.data.product_catalog %}
+            {% include portfolio-menu.html %}
+          {% endif %}
         </nav>
       </div>
     </header>

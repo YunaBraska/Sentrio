@@ -40,6 +40,7 @@ description: Set separate priorities for your Mac’s microphones and speakers. 
   <h2>Get Sentrio your way.</h2>
   <p class="section-intro">Sentrio supports macOS 13 and later. Direct builds are Developer ID signed, notarized and can offer in-app updates.</p>
   <div class="install-options">
+    <article class="install-option"><h3>{% include distribution-icon.html channel="opendmg" %} OpenDMG</h3><p>Install the Mac app from its published GitHub release.</p><a href="{{ site.opendmg_url }}">View Sentrio on OpenDMG</a></article>
     <article class="install-option"><h3>{% include distribution-icon.html channel="homebrew" %} Homebrew</h3><p>Install the macOS cask from the YunaBraska tap.</p><a href="install.html#homebrew">Install with Homebrew</a></article>
     <article class="install-option"><h3>{% include distribution-icon.html channel="github" %} GitHub download</h3><p>Choose the latest DMG or ZIP when you prefer a direct installation.</p><a href="https://github.com/YunaBraska/Sentrio/releases/latest">Download Sentrio</a></article>
   </div>

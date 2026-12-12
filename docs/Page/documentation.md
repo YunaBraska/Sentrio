@@ -8,6 +8,7 @@ description: Help for routing, BusyLight automation and saved settings.
   <p class="eyebrow">Documentation</p>
   <h1>Set your microphone and speaker priorities.</h1>
   <p>Learn the app from the menu bar outward. The help covers device routing, BusyLight behavior and keeping a working configuration safe.</p>
+  <p>Get Sentrio for <a href="{{ site.opendmg_url }}">macOS on OpenDMG</a>.</p>
 </header>
 
 <section class="section">

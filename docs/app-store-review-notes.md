@@ -2,9 +2,9 @@
 
 Use these notes as the starting point for the App Review Information field in App Store Connect. Replace the version and contact details there before submission.
 
-To prepare a fresh Store build from `main` without a public release, run the
-Snapshot workflow with `app_store_candidate=true`. The shared workflow checks
-and uploads the signed package. It does not submit it for App Review.
+App merges and manual Snapshot runs on `main` send a signed build to TestFlight
+after verification. They do not publish a release or submit it for review.
+Use the Pull Request workflow to test without uploading. Pages-only changes skip Snapshot.
 
 ## Reviewer Journey
 

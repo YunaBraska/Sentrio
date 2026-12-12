@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   release:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@7b6caacfd4e57033ac764680c5aed49ca598e89a
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@8b9bd6d60a770c8abe2fcf09d0cb5594ffab17d9
     with:
       force: ${{ inputs.force }}
       macos_preflight: ${{ inputs.macos_preflight }}

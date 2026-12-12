@@ -10,11 +10,6 @@ on:
       - doc/**
       - .github/workflows/product-pages.yml
   workflow_dispatch:
-    inputs:
-      app_store_candidate:
-        description: Upload a signed macOS build to App Store Connect without publishing a release
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -30,7 +25,6 @@ jobs:
       ref: ${{ github.sha }}
 
   testflight:
-    if: github.event_name == 'push' || inputs.app_store_candidate
     needs: snapshot
     uses: YunaBraska/YunaBraska/.github/workflows/wc_apple_testflight.yml@8b9bd6d60a770c8abe2fcf09d0cb5594ffab17d9
     with:

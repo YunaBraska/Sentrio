@@ -2,10 +2,9 @@
 
 Use these notes as the starting point for the App Review Information field in App Store Connect. Replace the version and contact details there before submission.
 
-After a successful app snapshot on `main`, the shared workflow signs and uploads
-the build to TestFlight. Product-page changes alone do not trigger an upload.
-For a manual upload, run Snapshot on `main` with `app_store_candidate=true`.
-Neither path publishes a release or submits the app for review.
+App merges and manual Snapshot runs on `main` send a signed build to TestFlight
+after verification. They do not publish a release or submit it for review.
+Use the Pull Request workflow to test without uploading. Pages-only changes skip Snapshot.
 
 ## Reviewer Journey
 

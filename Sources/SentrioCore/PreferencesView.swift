@@ -1235,6 +1235,9 @@ private struct GeneralTab: View {
                     Text(L10n.tr("prefs.general.about.licenseValue")).foregroundStyle(.secondary)
                 }
 
+                Button(L10n.tr("action.installationOptions")) {
+                    openSite("https://yunabraska.github.io/Sentrio/install.html")
+                }
                 Button(L10n.tr("action.viewSourceOnGitHub")) {
                     openSite("https://github.com/YunaBraska/Sentrio")
                 }

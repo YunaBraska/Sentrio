@@ -253,6 +253,7 @@
 "menu.busylight.available" = "Beschikbaar";
 "menu.busylight.busy" = "Bezet";
 "status.active" = "Actief";
+"action.installationOptions" = "Installatieopties";
 "action.privacyPolicy" = "Privacybeleid";
 "action.openMicrophoneSettings" = "Microfooninstellingen openen";
 "prefs.general.inputLevelUnavailable" = "Het live-invoerniveau is niet beschikbaar. Controleer de microfoontoegang in macOS-instellingen.";

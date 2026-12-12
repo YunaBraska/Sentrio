@@ -253,6 +253,7 @@
 "menu.busylight.available" = "対応可能";
 "menu.busylight.busy" = "取り込み中";
 "status.active" = "アクティブ";
+"action.installationOptions" = "インストール方法";
 "action.privacyPolicy" = "プライバシーポリシー";
 "action.openMicrophoneSettings" = "マイク設定を開く";
 "prefs.general.inputLevelUnavailable" = "ライブ入力レベルを利用できません。macOSの設定でマイクへのアクセスを確認してください。";

@@ -253,6 +253,7 @@
 "menu.busylight.available" = "Vapaa";
 "menu.busylight.busy" = "Varattu";
 "status.active" = "Aktiivinen";
+"action.installationOptions" = "Asennusvaihtoehdot";
 "action.privacyPolicy" = "Tietosuojakäytäntö";
 "action.openMicrophoneSettings" = "Avaa mikrofoniasetukset";
 "prefs.general.inputLevelUnavailable" = "Reaaliaikainen tulotaso ei ole käytettävissä. Tarkista mikrofonin käyttöoikeus macOS-asetuksista.";

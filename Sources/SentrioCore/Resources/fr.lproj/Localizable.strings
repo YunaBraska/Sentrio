@@ -253,6 +253,7 @@
 "menu.busylight.available" = "Disponible";
 "menu.busylight.busy" = "Occupé";
 "status.active" = "Actif";
+"action.installationOptions" = "Options d’installation";
 "action.privacyPolicy" = "Politique de confidentialité";
 "action.openMicrophoneSettings" = "Ouvrir les réglages du microphone";
 "prefs.general.inputLevelUnavailable" = "Le niveau d’entrée en direct est indisponible. Vérifiez l’accès au microphone dans Réglages macOS.";

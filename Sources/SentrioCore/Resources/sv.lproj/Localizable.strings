@@ -253,6 +253,7 @@
 "menu.busylight.available" = "Tillgänglig";
 "menu.busylight.busy" = "Upptagen";
 "status.active" = "Aktiv";
+"action.installationOptions" = "Installationsalternativ";
 "action.privacyPolicy" = "Integritetspolicy";
 "action.openMicrophoneSettings" = "Öppna mikrofoninställningar";
 "prefs.general.inputLevelUnavailable" = "Live-ingångsnivån är inte tillgänglig. Kontrollera mikrofonåtkomsten i macOS-inställningarna.";

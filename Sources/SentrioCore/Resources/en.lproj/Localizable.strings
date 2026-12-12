@@ -253,6 +253,7 @@
 "menu.busylight.available" = "Available";
 "menu.busylight.busy" = "Busy";
 "status.active" = "Active";
+"action.installationOptions" = "Installation options";
 "action.privacyPolicy" = "Privacy Policy";
 "action.openMicrophoneSettings" = "Open Microphone Settings";
 "prefs.general.inputLevelUnavailable" = "The live input level is unavailable. Check microphone access in macOS Settings.";

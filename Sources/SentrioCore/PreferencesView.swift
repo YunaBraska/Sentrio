@@ -1092,6 +1092,12 @@ private struct GeneralTab: View {
     @State private var lastExportURL: URL?
     @State private var isShowingClearVolumeMemoryConfirmation = false
 
+    private var privacyPolicyButton: some View {
+        Button(L10n.tr("action.privacyPolicy")) {
+            openSite("https://yunabraska.github.io/Sentrio/privacy.html")
+        }
+    }
+
     var body: some View {
         Form {
             // ── Auto-switching ──────────────────────────────────────
@@ -1166,9 +1172,7 @@ private struct GeneralTab: View {
                         NSWorkspace.shared.open(SystemSettingsLinks.microphonePrivacy)
                     }
                 }
-                Button(L10n.tr("action.privacyPolicy")) {
-                    openSite("https://yunabraska.github.io/Sentrio/privacy/")
-                }
+                privacyPolicyButton
             }
 
             // ── Import / export ─────────────────────────────────────
@@ -1238,20 +1242,18 @@ private struct GeneralTab: View {
                 Button(L10n.tr("action.installationOptions")) {
                     openSite("https://yunabraska.github.io/Sentrio/install.html")
                 }
+                privacyPolicyButton
                 Button(L10n.tr("action.viewSourceOnGitHub")) {
                     openSite("https://github.com/YunaBraska/Sentrio")
                 }
-                Button(L10n.tr("action.privacyPolicy")) {
-                    openSite("https://yunabraska.github.io/Sentrio/privacy.html")
+                Button(L10n.tr("action.reportIssue")) {
+                    openSite("https://github.com/YunaBraska/Sentrio/issues/new")
                 }
                 #if !SENTRIO_APP_STORE
                     Button(L10n.tr("action.buyMeCoffee")) {
                         openSite("https://github.com/sponsors/YunaBraska?frequency=one-time")
                     }
                 #endif
-                Button(L10n.tr("action.reportIssue")) {
-                    openSite("https://github.com/YunaBraska/Sentrio/issues/new")
-                }
             }
         }
         .formStyle(.grouped)

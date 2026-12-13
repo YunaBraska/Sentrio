@@ -84,12 +84,9 @@ test: cover deleteDevice edge cases
 
 ## Release process
 
-Releases are created manually via GitHub Actions:
-**Actions → Release → Run workflow**.
-The version tag is generated from the current UTC date/time in the format `YYYY.MM.DDDHHMM`
-(e.g. `2026.02.0521048` = year 2026, month 02, day-of-year 052, 10:48).
+App changes merged to `main` build a snapshot and send it to internal TestFlight after verification. Snapshots do not create tags or GitHub releases.
 
-You do not need to manually tag or version releases.
+The weekly release workflow and **Actions → Release → Run workflow** use the same release logic. The shared workflow selects the UTC date (`YYYY.M.D`, for example `2026.2.21`) for the version, tag and release name. Do not tag manually.
 
 ---
 

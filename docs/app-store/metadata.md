@@ -9,6 +9,7 @@ This file is the review source for the Sentrio App Store Connect record. The pub
 | Primary category | Utilities |
 | Secondary category | Productivity |
 | Support URL | `https://github.com/YunaBraska/Sentrio/issues` |
+| Marketing URL | `https://yunabraska.github.io/Sentrio/` |
 | Privacy URL | `https://yunabraska.github.io/Sentrio/privacy.html` |
 
 ## English (U.S.)
@@ -23,9 +24,11 @@ This file is the review source for the Sentrio App Store Connect record. The pub
 
 **Description:**
 
-Sentrio remembers how your microphones, speakers and BusyLight should behave. Rank devices once, keep separate volume levels and use local rules to keep a desk or meeting room in the state you expect.
+Sentrio Sound lets you choose which microphone and speakers your Mac uses by default. Set separate priorities for input and output. For example, you can listen through your AirPods while your desk microphone stays active.
 
-Sentrio works from the macOS menu bar. It keeps current routing legible, restores preferred audio devices when hardware changes and can make presence visible on a supported BusyLight.
+Leave Slack, Microsoft Teams, and other apps set to the system default. When you connect or disconnect a device, Sentrio selects your highest-priority available microphone and output. You manage your preferences in one place instead of changing settings in every app.
+
+As an optional extra, Sentrio can show microphone, camera, screen sharing, and media activity in the menu bar or on a connected USB busy light.
 
 ## App review answers
 

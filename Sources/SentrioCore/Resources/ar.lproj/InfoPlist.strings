@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "يتحقق Sentrio مما إذا كانت الكاميرا نشطة لتطبيق قواعد BusyLight. لا يلتقط الفيديو ولا يخزنه.";
+"NSMicrophoneUsageDescription" = "يستخدم Sentrio مستوى دخل الميكروفون لعرض مؤشر مباشر للنشاط بجوار جهاز الإدخال.";

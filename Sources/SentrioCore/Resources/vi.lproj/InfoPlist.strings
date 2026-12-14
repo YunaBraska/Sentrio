@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Sentrio kiểm tra xem camera có đang hoạt động hay không để áp dụng các quy tắc BusyLight. Ứng dụng không quay hoặc lưu video.";
+"NSMicrophoneUsageDescription" = "Sentrio dùng mức tín hiệu đầu vào của micrô để hiển thị chỉ báo hoạt động theo thời gian thực bên cạnh thiết bị đầu vào của bạn.";

@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Sentrio memeriksa apakah kamera aktif untuk menerapkan aturan BusyLight. Aplikasi ini tidak merekam atau menyimpan video.";
+"NSMicrophoneUsageDescription" = "Sentrio menggunakan tingkat masukan mikrofon untuk menampilkan indikator aktivitas langsung di sebelah perangkat masukan Anda.";

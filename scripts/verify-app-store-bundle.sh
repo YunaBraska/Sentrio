@@ -33,7 +33,8 @@ if /usr/libexec/PlistBuddy -c 'Print :NSAppleScriptEnabled' "${contents_dir}/Inf
   exit 1
 fi
 
-for localization in da de en es fi fr it ja ko nl pl pt-BR ru sv tr zh-Hans; do
+for directory in "$contents_dir"/Resources/Sentrio_SentrioCore.bundle/Contents/Resources/*.lproj; do
+  localization=$(basename "$directory" .lproj)
   purpose_file="${contents_dir}/Resources/${localization}.lproj/InfoPlist.strings"
   plutil -lint "${purpose_file}" >/dev/null
   test -n "$(plutil -extract NSMicrophoneUsageDescription raw -o - "${purpose_file}")"

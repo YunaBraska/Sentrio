@@ -16,24 +16,9 @@ enum L10n {
     /// When nil, the system language selection is used.
     static var overrideLocalization: String?
 
-    static let supportedLocalizations: [String] = [
-        "en",
-        "es",
-        "fr",
-        "de",
-        "it",
-        "pt-BR",
-        "nl",
-        "sv",
-        "da",
-        "fi",
-        "pl",
-        "tr",
-        "ru",
-        "ja",
-        "ko",
-        "zh-Hans",
-    ]
+    static let supportedLocalizations = baseBundle.localizations.filter { $0 != "Base" }.sorted {
+        languageDisplayName($0).localizedStandardCompare(languageDisplayName($1)) == .orderedAscending
+    }
 
     static var bundle: Bundle {
         guard let overrideLocalization else { return baseBundle }
@@ -78,7 +63,8 @@ enum L10n {
         case "ja": "日本語"
         case "ko": "한국어"
         case "zh-Hans": "简体中文"
-        default: localization
+        case "pcm": "Naijá"
+        default: Locale(identifier: localization).localizedString(forLanguageCode: localization)?.localizedCapitalized ?? localization
         }
     }
 }

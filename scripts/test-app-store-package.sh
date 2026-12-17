@@ -48,7 +48,12 @@ EOF
     done
     exit
     ;;
-  codesign) exit ;;
+  codesign)
+    if [ "$1" = --force ]; then
+      test "$2" = --keychain && test "$3" = "$MACOS_SIGNING_KEYCHAIN" || exit 1
+    fi
+    exit
+    ;;
 esac
 
 root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
@@ -63,6 +68,7 @@ export PATH="${tmp}/bin:${PATH}"
 export APP_STORE_BUNDLE_ID='berlin.yuna.sentrio'
 export APP_STORE_TEAM_ID='TEAMID'
 export MACOS_APP_STORE_APPLICATION_IDENTITY='test identity'
+export MACOS_SIGNING_KEYCHAIN="${tmp}/store signing.keychain-db"
 export MACOS_APP_STORE_PROFILE_PATH="${tmp}/profile"
 cd "${tmp}/work"
 sh "${root}/scripts/package-app-store.sh" 1.2.3 4

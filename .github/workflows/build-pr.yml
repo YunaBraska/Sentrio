@@ -3,10 +3,7 @@ name: "🔍 CI · Pull Request"
 on:
   # Main requires this check on every PR. A path filter leaves it pending.
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
 
 permissions:
@@ -17,7 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  draft:
+    if: github.event.pull_request.draft
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_draft.yml@55e5278c8e7b2f67c53dec309b23008f761c2389
+
   build:
+    if: github.event.pull_request.draft != true
     uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@c9e11b8aae78d255aa3982c3aff2bc11a234f433
     with:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}

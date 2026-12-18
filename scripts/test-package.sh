@@ -146,10 +146,13 @@ unset MACOS_BUILD_VERSION SENTRIO_DISTRIBUTION
 
 export MACOS_SIGNING_IDENTITY='test identity'
 export MACOS_NOTARY_PROFILE='test profile'
+export MACOS_SIGNING_KEYCHAIN="$tmp/job signing.keychain-db"
 export MACOS_UPDATE_PRIVATE_KEY='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 export MACOS_UPDATE_PUBLIC_KEY='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 sh "${root}/scripts/package.sh" 1.2.3
 
+grep -F -- "--keychain $MACOS_SIGNING_KEYCHAIN " "$PACKAGE_TEST_LOG" | grep -q '^codesign '
+test "$(grep -F -- "--keychain $MACOS_SIGNING_KEYCHAIN " "$PACKAGE_TEST_LOG" | grep -c '^notarytool submit ')" = 2
 grep -q '^codesign .*--entitlements .*Sentrio.entitlements ' "${PACKAGE_TEST_LOG}"
 grep -q '^rpath -add_rpath @executable_path/../Frameworks ' "${PACKAGE_TEST_LOG}"
 grep -q '^notarytool submit .*\.zip .* --timeout 90m$' "${PACKAGE_TEST_LOG}"

@@ -202,9 +202,9 @@ fi
 if [ "${signing_identity}" = '-' ]; then
   codesign --force --deep --entitlements "${entitlements}" --sign - --timestamp=none "${app_dir}"
 elif [ "${distribution}" = 'app-store' ]; then
-  codesign --force --entitlements "${entitlements}" --sign "${signing_identity}" --timestamp "${app_dir}"
+  codesign --force --entitlements "${entitlements}" ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --sign "${signing_identity}" --timestamp "${app_dir}"
 else
-  codesign --force --deep --entitlements "${entitlements}" --options runtime --sign "${signing_identity}" --timestamp "${app_dir}"
+  codesign --force --deep --entitlements "${entitlements}" --options runtime ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --sign "${signing_identity}" --timestamp "${app_dir}"
 fi
 codesign --verify --deep --verbose=2 "${app_dir}"
 
@@ -212,7 +212,7 @@ if [ "${distribution}" = 'app-store' ]; then
   if [ -n "${installer_identity}" ]; then
     productbuild \
       --component "${app_dir}" /Applications \
-      --sign "${installer_identity}" \
+      ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --sign "${installer_identity}" \
       "${dist_dir}/${app_name}-${version}.pkg"
   fi
   exit 0
@@ -220,7 +220,7 @@ fi
 
 if [ -n "${notary_profile}" ]; then
   ditto -c -k --sequesterRsrc --keepParent "${app_dir}" "${iconset}/${app_name}-notary.zip"
-  xcrun notarytool submit "${iconset}/${app_name}-notary.zip" --keychain-profile "${notary_profile}" --wait --timeout 90m
+  xcrun notarytool submit "${iconset}/${app_name}-notary.zip" ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --keychain-profile "${notary_profile}" --wait --timeout 90m
   xcrun stapler staple "${app_dir}"
   xcrun stapler validate "${app_dir}"
 fi
@@ -233,7 +233,7 @@ ln -s /Applications "${dmg_stage}/Applications"
 hdiutil create -volname "${app_name}" -srcfolder "${dmg_stage}" -ov -format UDZO "${dist_dir}/${app_name}-${version}.dmg"
 hdiutil verify "${dist_dir}/${app_name}-${version}.dmg"
 if [ -n "${notary_profile}" ]; then
-  xcrun notarytool submit "${dist_dir}/${app_name}-${version}.dmg" --keychain-profile "${notary_profile}" --wait --timeout 90m
+  xcrun notarytool submit "${dist_dir}/${app_name}-${version}.dmg" ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --keychain-profile "${notary_profile}" --wait --timeout 90m
   xcrun stapler staple "${dist_dir}/${app_name}-${version}.dmg"
   xcrun stapler validate "${dist_dir}/${app_name}-${version}.dmg"
 fi

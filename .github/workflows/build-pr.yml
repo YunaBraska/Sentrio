@@ -16,10 +16,37 @@ concurrency:
 jobs:
   draft:
     if: github.event.pull_request.draft
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_draft.yml@4ab666f0e6e6444a2eacd9351ccdc1afa24f6eeb
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_draft.yml@e61db0913db7a3054a7e32a979e142d43e593afb
+
+  scope:
+    if: github.event.pull_request.draft != true
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_changes.yml@e61db0913db7a3054a7e32a979e142d43e593afb
+
+  pages:
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.required || '[]'), 'pages')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_product_pages.yml@e61db0913db7a3054a7e32a979e142d43e593afb
+    with:
+      publish: false
 
   build:
-    if: github.event.pull_request.draft != true
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@4ab666f0e6e6444a2eacd9351ccdc1afa24f6eeb
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.required || '[]'), 'build')
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@e61db0913db7a3054a7e32a979e142d43e593afb
     with:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  ci:
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'CI' || 'Verification' }}
+    needs: [scope, pages, build]
+    if: always() && github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: YunaBraska/YunaBraska/.github/actions/app-check@e61db0913db7a3054a7e32a979e142d43e593afb
+        with:
+          results: ${{ toJSON(needs) }}

@@ -8,7 +8,6 @@ version=$1
 build_number=$2
 workspace_dir=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
 sh "${workspace_dir}/scripts/validate-app-store-version.sh" "${version}" "${build_number}"
-build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sentrio-app-store.XXXXXX")
 dist_dir="${workspace_dir}/dist/app-store"
 app_dir="${dist_dir}/${app_name}.app"
 contents_dir="${app_dir}/Contents"
@@ -19,9 +18,12 @@ contents_dir="${app_dir}/Contents"
 : "${MACOS_SIGNING_KEYCHAIN:?Missing Store signing keychain}"
 : "${MACOS_APP_STORE_PROFILE_PATH:?}"
 
+build_dir=$(mktemp -d "${TMPDIR:-/tmp}/sentrio-app-store.XXXXXX")
+trap 'rm -rf "$build_dir"' 0 HUP INT TERM
 rm -rf "${dist_dir}"
 mkdir -p "${contents_dir}/MacOS" "${contents_dir}/Resources"
 rsync -a \
+  --exclude '.env*' \
   --exclude '.git' \
   --exclude '.build' \
   --exclude '.build-*' \
@@ -67,52 +69,12 @@ find "${arm64_bin}" -maxdepth 1 -type d -name '*.bundle' -exec sh -c '
     fi
   done
 ' sh "${contents_dir}/Resources" {} +
-find "${arm64_bin}" -maxdepth 1 -type d -name '*.appintents' -exec sh -c '
-  destination=$1
-  shift
-  for metadata_dir do
-    if [ -d "${metadata_dir}/Metadata.appintents" ]; then
-      cp -R "${metadata_dir}/Metadata.appintents" "${destination}/"
-    fi
-  done
-' sh "${contents_dir}/Resources" {} +
-find "${contents_dir}/Resources" -type f -path '*.bundle/Contents/Resources/*.lproj/InfoPlist.strings' -exec sh -c '
-  destination=$1
-  shift
-  for source do
-    localization_dir=${source%/InfoPlist.strings}
-    localization=${localization_dir##*/}
-    mkdir -p "${destination}/${localization}"
-    cp "${source}" "${destination}/${localization}/InfoPlist.strings"
-  done
-' sh "${contents_dir}/Resources" {} +
-cp "${workspace_dir}/scripts/PrivacyInfo.xcprivacy" "${contents_dir}/Resources/PrivacyInfo.xcprivacy"
-cp "${workspace_dir}/scripts/container-migration.plist" "${contents_dir}/Resources/container-migration.plist"
+sh "$workspace_dir/scripts/package-resources.sh" "$contents_dir" "$arm64_bin" "$build_dir" \
+  "$APP_STORE_BUNDLE_ID" "$version" "$build_number"
+cp "$workspace_dir/scripts/container-migration.plist" "$contents_dir/Resources/"
+cp "$MACOS_APP_STORE_PROFILE_PATH" "$contents_dir/embedded.provisionprofile"
 
-icon_source="${workspace_dir}/Assets.xcassets/AppIcon.appiconset"
-test -d "${icon_source}"
-iconset=$(mktemp -d)
-trap 'rm -rf "${iconset}" "${build_dir}"' EXIT HUP INT TERM
-mkdir -p "${iconset}/AppIcon.iconset"
-cp "${icon_source}/16-mac.png" "${iconset}/AppIcon.iconset/icon_16x16.png"
-cp "${icon_source}/32-mac.png" "${iconset}/AppIcon.iconset/icon_16x16@2x.png"
-cp "${icon_source}/32-mac.png" "${iconset}/AppIcon.iconset/icon_32x32.png"
-cp "${icon_source}/64-mac.png" "${iconset}/AppIcon.iconset/icon_32x32@2x.png"
-cp "${icon_source}/128-mac.png" "${iconset}/AppIcon.iconset/icon_128x128.png"
-cp "${icon_source}/256-mac.png" "${iconset}/AppIcon.iconset/icon_128x128@2x.png"
-cp "${icon_source}/256-mac.png" "${iconset}/AppIcon.iconset/icon_256x256.png"
-cp "${icon_source}/512-mac.png" "${iconset}/AppIcon.iconset/icon_256x256@2x.png"
-cp "${icon_source}/512-mac.png" "${iconset}/AppIcon.iconset/icon_512x512.png"
-cp "${icon_source}/1024-mac.png" "${iconset}/AppIcon.iconset/icon_512x512@2x.png"
-iconutil -c icns "${iconset}/AppIcon.iconset" -o "${contents_dir}/Resources/AppIcon.icns"
-cp "${MACOS_APP_STORE_PROFILE_PATH}" "${contents_dir}/embedded.provisionprofile"
-printf 'APPL????' > "${contents_dir}/PkgInfo"
-cp "${workspace_dir}/scripts/Sentrio-AppStore-Info.plist" "${contents_dir}/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier ${APP_STORE_BUNDLE_ID}" "${contents_dir}/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${version}" "${contents_dir}/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${build_number}" "${contents_dir}/Info.plist"
-
-entitlements="${iconset}/Sentrio-AppStore.entitlements"
+entitlements="${build_dir}/Sentrio-AppStore.entitlements"
 cp "${workspace_dir}/scripts/Sentrio-AppStore.entitlements" "${entitlements}"
 /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string ${APP_STORE_TEAM_ID}.${APP_STORE_BUNDLE_ID}" "${entitlements}"
 /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string ${APP_STORE_TEAM_ID}" "${entitlements}"

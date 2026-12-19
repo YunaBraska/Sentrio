@@ -8,18 +8,30 @@ on:
 
 permissions:
   contents: read
+  pages: read
 
 concurrency:
   group: sentrio-pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  draft:
-    if: github.event.pull_request.draft
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_draft.yml@4ab666f0e6e6444a2eacd9351ccdc1afa24f6eeb
+  scope:
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_changes.yml@2962de4ffc9976f6ed2681a8dd056090b2886645
 
   build:
-    if: github.event.pull_request.draft != true
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@4ab666f0e6e6444a2eacd9351ccdc1afa24f6eeb
+    needs: scope
+    if: contains(fromJSON(needs.scope.outputs.required || '[]'), 'build')
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@2962de4ffc9976f6ed2681a8dd056090b2886645
     with:
       ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  ci:
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'CI' || 'Verification' }}
+    needs: [scope, build]
+    if: always() && github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: YunaBraska/YunaBraska/.github/actions/app-check@2962de4ffc9976f6ed2681a8dd056090b2886645
+        with:
+          results: ${{ toJSON(needs) }}

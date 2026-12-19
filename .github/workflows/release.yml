@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       macos_preflight:
-        description: Test the signed macOS update without publishing anything.
+        description: Test the signed update and check for a matching Store build without publishing.
         default: false
         type: boolean
       force:
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   release:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@2962de4ffc9976f6ed2681a8dd056090b2886645
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@be18b265ae5de75d0b04f31fd4c58f8b400cc70a
     with:
       force: ${{ inputs.force }}
       macos_preflight: ${{ inputs.macos_preflight }}

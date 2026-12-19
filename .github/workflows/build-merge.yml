@@ -20,13 +20,13 @@ concurrency:
 
 jobs:
   snapshot:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_snapshot.yml@13000e1173dcb4fb7454ba1edb26551be96fea99
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_snapshot.yml@2962de4ffc9976f6ed2681a8dd056090b2886645
     with:
       ref: ${{ github.sha }}
 
   testflight:
     needs: snapshot
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_apple_testflight.yml@13000e1173dcb4fb7454ba1edb26551be96fea99
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_apple_testflight.yml@2962de4ffc9976f6ed2681a8dd056090b2886645
     with:
       app_name: Sentrio
       bundle_id: berlin.yuna.sentrio

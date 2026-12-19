@@ -39,12 +39,7 @@ brew install --cask sentrio
 
 ## Build from source
 
-```bash
-swift build
-swift test
-sh scripts/package.sh 0.0.1
-open dist/Sentrio.app
-```
+On macOS, use `make build`, `make test`, `make run`, `make check` (full local checks) or `make package` (local package only).
 
 To produce a local, ad-hoc signed App Store variant without releasing it:
 

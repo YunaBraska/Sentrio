@@ -60,6 +60,10 @@ EOF
     exit
     ;;
   iconutil)
+    for size in 16 32 128 256 512; do
+      test -s "$3/icon_${size}x${size}.png"
+      test -s "$3/icon_${size}x${size}@2x.png"
+    done
     while [ "$#" -gt 0 ]; do
       if [ "$1" = '-o' ]; then
         shift
@@ -128,6 +132,10 @@ cd "${tmp}/work"
 export MACOS_SIGNING_IDENTITY='-'
 sh "${root}/scripts/package.sh" 2026.11.12-SNAPSHOT
 test -f dist/Sentrio-2026.11.12-SNAPSHOT.zip
+info=dist/Sentrio.app/Contents/Info.plist
+test "$(plutil -extract CFBundleShortVersionString raw -o - "$info")" = 2026.11.12-SNAPSHOT
+test "$(plutil -extract CFBundleIdentifier raw -o - "$info")" = com.sentrio.app
+test "$(plutil -extract CFBundleURLTypes.0.CFBundleURLName raw -o - "$info")" = com.sentrio.app.busylight
 : > "${PACKAGE_TEST_LOG}"
 unset MACOS_SIGNING_IDENTITY
 

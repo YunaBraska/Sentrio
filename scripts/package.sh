@@ -126,12 +126,18 @@ dmg_stage=$(mktemp -d)
 trap 'rm -rf "${iconset}" "${dmg_stage}"' 0 HUP INT TERM
 cp -R "${app_dir}" "${dmg_stage}/"
 ln -s /Applications "${dmg_stage}/Applications"
-hdiutil create -volname "${app_name}" -srcfolder "${dmg_stage}" -ov -format UDZO "${dist_dir}/${app_name}-${version}.dmg"
-hdiutil verify "${dist_dir}/${app_name}-${version}.dmg"
+dmg="${dist_dir}/${app_name}-${version}.dmg"
+hdiutil create -volname "${app_name}" -srcfolder "${dmg_stage}" -ov -format UDZO "$dmg"
+hdiutil verify "$dmg"
+if [ "$signing_identity" != '-' ]; then
+  # Sparkle verifies the disk image itself before extraction during key rotation.
+  codesign --force ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --sign "$signing_identity" --timestamp "$dmg"
+  codesign --verify --strict "$dmg"
+fi
 if [ -n "${notary_profile}" ]; then
-  xcrun notarytool submit "${dist_dir}/${app_name}-${version}.dmg" ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --keychain-profile "${notary_profile}" --wait --timeout 90m
-  xcrun stapler staple "${dist_dir}/${app_name}-${version}.dmg"
-  xcrun stapler validate "${dist_dir}/${app_name}-${version}.dmg"
+  xcrun notarytool submit "$dmg" ${MACOS_SIGNING_KEYCHAIN:+--keychain "$MACOS_SIGNING_KEYCHAIN"} --keychain-profile "${notary_profile}" --wait --timeout 90m
+  xcrun stapler staple "$dmg"
+  xcrun stapler validate "$dmg"
 fi
 
 if [ -n "${update_public_key}" ]; then
@@ -143,7 +149,7 @@ if [ -n "${update_public_key}" ]; then
   sign_update=$(find "${build_prefix}-arm64" -type f -name sign_update -print -quit)
   test -n "${generate_appcast}"
   test -n "${sign_update}"
-  cp "${dist_dir}/${app_name}-${version}.dmg" "${update_stage}/"
+  cp "$dmg" "${update_stage}/"
   "${generate_appcast}" --ed-key-file "${update_key}" --download-url-prefix "${MACOS_UPDATE_DOWNLOAD_URL_PREFIX:-https://github.com/YunaBraska/Sentrio/releases/download/${version}/}" --maximum-versions 1 --disable-signing-warning -o "${dist_dir}/appcast.xml" "${update_stage}"
   "${sign_update}" --ed-key-file "${update_key}" "${dist_dir}/appcast.xml" --disable-signing-warning
   "${sign_update}" --ed-key-file "${update_key}" --verify "${dist_dir}/appcast.xml"

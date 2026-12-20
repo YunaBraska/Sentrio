@@ -168,16 +168,22 @@ grep -q '^notarytool submit .*\.dmg .* --timeout 90m$' "${PACKAGE_TEST_LOG}"
 app_submission=$(grep -n '^notarytool submit .*\.zip ' "${PACKAGE_TEST_LOG}" | cut -d: -f1)
 app_staple=$(grep -n '^stapler staple .*\.app$' "${PACKAGE_TEST_LOG}" | cut -d: -f1)
 release_zip=$(grep -nF 'zip dist/Sentrio-1.2.3.zip' "${PACKAGE_TEST_LOG}" | cut -d: -f1)
+dmg_sign=$(grep -nF "codesign --force --keychain $MACOS_SIGNING_KEYCHAIN --sign $MACOS_SIGNING_IDENTITY --timestamp dist/Sentrio-1.2.3.dmg" "$PACKAGE_TEST_LOG" | cut -d: -f1)
+dmg_verify=$(grep -nF 'codesign --verify --strict dist/Sentrio-1.2.3.dmg' "$PACKAGE_TEST_LOG" | cut -d: -f1)
 dmg_submission=$(grep -n '^notarytool submit .*\.dmg ' "${PACKAGE_TEST_LOG}" | cut -d: -f1)
 dmg_staple=$(grep -n '^stapler staple .*\.dmg$' "${PACKAGE_TEST_LOG}" | cut -d: -f1)
 test -n "${app_submission}"
 test -n "${app_staple}"
 test -n "${release_zip}"
+test -n "$dmg_sign"
+test -n "$dmg_verify"
 test -n "${dmg_submission}"
 test -n "${dmg_staple}"
 test "${app_submission}" -lt "${app_staple}"
 test "${app_staple}" -lt "${release_zip}"
-test "${release_zip}" -lt "${dmg_submission}"
+test "$release_zip" -lt "$dmg_sign"
+test "$dmg_sign" -lt "$dmg_verify"
+test "$dmg_verify" -lt "$dmg_submission"
 test "${dmg_submission}" -lt "${dmg_staple}"
 grep -q '^stapler validate .*\.app$' "${PACKAGE_TEST_LOG}"
 grep -q '^stapler validate .*\.dmg$' "${PACKAGE_TEST_LOG}"
@@ -220,8 +226,8 @@ if grep -q '<key>SUFeedURL</key>' dist/Sentrio.app/Contents/Info.plist; then
   printf '%s\n' 'An ad-hoc build configured automatic updates.' >&2
   exit 1
 fi
-if grep -Eq '^(notarytool|stapler)' "${PACKAGE_TEST_LOG}"; then
-  printf '%s\n' 'An ad-hoc build attempted notarization.' >&2
+if grep -Eq '^(notarytool|stapler|codesign .*\.dmg$)' "${PACKAGE_TEST_LOG}"; then
+  printf '%s\n' 'An ad-hoc build attempted DMG signing or notarization.' >&2
   exit 1
 fi
 

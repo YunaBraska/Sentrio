@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   snapshot:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@c8f909cc0d89594f240a8e05208490d5417f9e70
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@210d68c222310ba7427628e80eb1ddb8ea3f2a42
     with:
       mode: snapshot
       app_store_app_name: Sentrio

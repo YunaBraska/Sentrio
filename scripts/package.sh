@@ -86,7 +86,7 @@ plutil -replace NSMicrophoneUsageDescription -string 'Sentrio uses the microphon
 if [ "$distribution" = app-store ]; then
   cp "$script_dir/scripts/container-migration.plist" "$contents_dir/Resources/"
 elif [ -n "$update_public_key" ]; then
-  plutil -insert SUFeedURL -string 'https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast.xml' "$info"
+  plutil -insert SUFeedURL -string "https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast${MACOS_UPDATE_BRIDGE_SIGNER:+-v2}.xml" "$info"
   plutil -insert SUPublicEDKey -string "$update_public_key" "$info"
   plutil -insert SUEnableAutomaticChecks -bool true "$info"
   plutil -insert SUAutomaticallyUpdate -bool false "$info"
@@ -147,4 +147,7 @@ if [ -n "${update_public_key}" ]; then
   "${generate_appcast}" --ed-key-file "${update_key}" --download-url-prefix "${MACOS_UPDATE_DOWNLOAD_URL_PREFIX:-https://github.com/YunaBraska/Sentrio/releases/download/${version}/}" --maximum-versions 1 --disable-signing-warning -o "${dist_dir}/appcast.xml" "${update_stage}"
   "${sign_update}" --ed-key-file "${update_key}" "${dist_dir}/appcast.xml" --disable-signing-warning
   "${sign_update}" --ed-key-file "${update_key}" --verify "${dist_dir}/appcast.xml"
+  if [ -n "${MACOS_UPDATE_BRIDGE_SIGNER:-}" ]; then
+    cp "$sign_update" "$MACOS_UPDATE_BRIDGE_SIGNER"
+  fi
 fi

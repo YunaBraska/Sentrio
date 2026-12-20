@@ -194,6 +194,10 @@ grep -q '<key>SUFeedURL</key>' dist/Sentrio.app/Contents/Info.plist
 grep -q '<string>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</string>' dist/Sentrio.app/Contents/Info.plist
 grep -q '^appcast dist/appcast.xml$' "${PACKAGE_TEST_LOG}"
 grep -q '^verify appcast$' "${PACKAGE_TEST_LOG}"
+test "$(plutil -extract SUFeedURL raw -o - "$info")" = 'https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast.xml'
+MACOS_UPDATE_BRIDGE_SIGNER="$tmp/sign_update" sh "${root}/scripts/package.sh" 1.2.3
+test -x "$tmp/sign_update"
+test "$(plutil -extract SUFeedURL raw -o - "$info")" = 'https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast-v2.xml'
 
 : > "${PACKAGE_TEST_LOG}"
 export PACKAGE_TEST_FAIL=true

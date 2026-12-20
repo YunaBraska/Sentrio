@@ -23,11 +23,10 @@ concurrency:
 
 jobs:
   delivery:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@210d68c222310ba7427628e80eb1ddb8ea3f2a42
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@eb15ff5e81ce5a958687e52c0c53bba8d436f25b
     with:
       mode: ${{ inputs.macos_preflight && 'preflight' || 'release' }}
       force: ${{ inputs.force }}
       app_store_app_name: Sentrio
       app_store_bundle_id: berlin.yuna.sentrio
-      macos_update_public_key: ${{ vars.MACOS_UPDATE_PUBLIC_KEY }}
     secrets: inherit

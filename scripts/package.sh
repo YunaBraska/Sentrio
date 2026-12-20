@@ -39,10 +39,6 @@ installer_identity=${MACOS_APP_STORE_INSTALLER_IDENTITY:-}
 notary_profile=${MACOS_NOTARY_PROFILE:-}
 update_private_key=${MACOS_UPDATE_PRIVATE_KEY:-}
 update_public_key=${MACOS_UPDATE_PUBLIC_KEY:-}
-update_feed=appcast.xml
-if [ -n "${MACOS_UPDATE_BRIDGE_SIGNER:-}" ]; then
-    update_feed=appcast-v2.xml
-fi
 
 run_swift_package_command() {
   if [ "${distribution}" = 'app-store' ]; then
@@ -90,7 +86,7 @@ plutil -replace NSMicrophoneUsageDescription -string 'Sentrio uses the microphon
 if [ "$distribution" = app-store ]; then
   cp "$script_dir/scripts/container-migration.plist" "$contents_dir/Resources/"
 elif [ -n "$update_public_key" ]; then
-  plutil -insert SUFeedURL -string "https://github.com/YunaBraska/Sentrio/releases/latest/download/${update_feed}" "$info"
+  plutil -insert SUFeedURL -string "https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast${MACOS_UPDATE_BRIDGE_SIGNER:+-v2}.xml" "$info"
   plutil -insert SUPublicEDKey -string "$update_public_key" "$info"
   plutil -insert SUEnableAutomaticChecks -bool true "$info"
   plutil -insert SUAutomaticallyUpdate -bool false "$info"

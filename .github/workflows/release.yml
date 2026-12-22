@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   delivery:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@2e1c17ef015112367306f05441ebe4f72da6bd83
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@21c7ecdc66268b5ebd2c47ac8a403e8bb1f5978b
     with:
       mode: ${{ inputs.macos_preflight && 'preflight' || 'release' }}
       force: ${{ inputs.force }}

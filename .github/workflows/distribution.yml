@@ -1,0 +1,29 @@
+name: "📤 CD · Distribution"
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version: {description: Stable release tag, required: true, type: string}
+      target:
+        description: Retry only this destination
+        type: choice
+        required: true
+        options: [macos]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  apple:
+    if: (github.event_name == 'release' && !github.event.release.prerelease && github.event.release.author.login == 'nanonative-release-publisher[bot]') || (github.ref == 'refs/heads/main' && inputs.target == 'macos')
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_delivery.yml@809f2087f7145159a227ed5490b71bc7f41dd0e9
+    with:
+      mode: distribution
+      version: ${{ github.event.release.tag_name || inputs.version }}
+      target: ${{ inputs.target }}
+      app_name: Sentrio
+      bundle_id: berlin.yuna.sentrio
+    secrets: inherit

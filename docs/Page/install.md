@@ -1,32 +1,29 @@
 ---
 layout: default
-title: Get Sentrio
-planned_channels: [apple-store, setapp]
-description: Install Sentrio from Homebrew or a signed direct macOS download.
+title: Download Sentrio
+description: Get Sentrio for macOS.
 ---
 
 <header class="page-heading">
-  <p class="eyebrow">Get Sentrio</p>
-  <h1>Install Sentrio on your Mac.</h1>
-  <p>Sentrio supports macOS 13 and later. Choose Homebrew for a command-line install or download the signed application directly.</p>
+  <h1>Download Sentrio</h1>
+  <div class="actions">
+    <a class="button" href="{{ site.repository }}/releases/latest">{% include distribution-icon.html channel="github" %} GitHub</a>
+    <a id="opendmg" class="button secondary" href="{{ site.opendmg_url }}">{% include distribution-icon.html channel="opendmg" %} OpenDMG</a>
+  </div>
 </header>
 
-<section id="homebrew" class="install-step">
-  <h2>{% include distribution-icon.html channel="homebrew" %} Homebrew for macOS</h2>
+<section class="install-step" id="homebrew">
+  <h2>{% include distribution-icon.html channel="homebrew" %} Homebrew <small>macOS 13+</small></h2>
   <pre><code>brew install --cask yunabraska/tap/sentrio</code></pre>
-  <p>Can’t find the app? <a href="https://github.com/YunaBraska/homebrew-tap#homebrew-cannot-find-the-app">Check which package list Homebrew uses</a>.</p>
+  <details>
+    <summary>Homebrew not working? Fix an old tap or formula</summary>
+    <p>Use <code>--cask</code> on Mac, not <code>--formula</code>. Check your tap:</p>
+    <pre><code>brew tap-info yunabraska/tap</code></pre>
+    <p><strong>From</strong> points to an old folder? Switch to the <a href="https://github.com/YunaBraska/homebrew-tap">public tap</a> below. Already using it? Run only <code>brew update</code>.</p>
+    <pre><code>brew tap --custom-remote yunabraska/tap https://github.com/YunaBraska/homebrew-tap.git
+brew update</code></pre>
+    <p>Untrusted tap? If you trust this app, allow just its cask:</p>
+    <pre><code>brew trust --cask yunabraska/tap/sentrio</code></pre>
+    <p>Retry the install command above.</p>
+  </details>
 </section>
-
-<section class="install-step">
-  <h2>{% include distribution-icon.html channel="github" %} GitHub download</h2>
-  <p>Download the DMG or ZIP from the latest release and move <code>Sentrio.app</code> to Applications. Direct releases are Developer ID signed and notarized. After installation, Sentrio can offer signed Sparkle updates.</p>
-  <p><a class="button" href="https://github.com/YunaBraska/Sentrio/releases/latest">Download the latest release</a></p>
-</section>
-
-<section id="opendmg" class="install-step">
-  <h2>{% include distribution-icon.html channel="opendmg" %} OpenDMG for macOS</h2>
-  <p>Use OpenDMG on macOS 14 or later to install Sentrio from its official GitHub release.</p>
-  <p><a class="button" href="{{ site.opendmg_url }}">View Sentrio on OpenDMG</a></p>
-</section>
-
-{% include distribution-plans.html %}

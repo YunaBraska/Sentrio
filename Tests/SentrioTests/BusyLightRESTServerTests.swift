@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 @testable import SentrioCore
 import XCTest
@@ -15,17 +14,7 @@ final class BusyLightRESTServerTests: XCTestCase {
         }
         defer { server.stop() }
 
-        let ready = expectation(description: "REST server ready")
-        server.onStateChange = { running, error in
-            XCTAssertNil(error)
-            if running {
-                ready.fulfill()
-            }
-        }
-
-        let port = unusedLocalPort()
-        server.start(port: port)
-        wait(for: [ready], timeout: 2)
+        let port = try start(server)
 
         let responseReceived = expectation(description: "complete HTTP response")
         let url = try XCTUnwrap(URL(string: "http://127.0.0.1:\(port)/v1/busylight/state"))
@@ -48,17 +37,7 @@ final class BusyLightRESTServerTests: XCTestCase {
         }
         defer { server.stop() }
 
-        let ready = expectation(description: "REST server ready")
-        server.onStateChange = { running, error in
-            XCTAssertNil(error)
-            if running {
-                ready.fulfill()
-            }
-        }
-
-        let port = unusedLocalPort()
-        server.start(port: port)
-        wait(for: [ready], timeout: 2)
+        let port = try start(server)
 
         let responseReceived = expectation(description: "cross-site response")
         let url = try XCTUnwrap(URL(string: "http://127.0.0.1:\(port)/v1/busylight/red"))
@@ -76,31 +55,28 @@ final class BusyLightRESTServerTests: XCTestCase {
         wait(for: [responseReceived, handlerCalled], timeout: 0.3)
     }
 
-    private func unusedLocalPort() -> Int {
-        let descriptor = socket(AF_INET, SOCK_STREAM, 0)
-        XCTAssertGreaterThanOrEqual(descriptor, 0)
-        defer { close(descriptor) }
-
-        var address = sockaddr_in()
-        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
-        address.sin_family = sa_family_t(AF_INET)
-        address.sin_port = 0
-        address.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
-
-        let bindResult = withUnsafePointer(to: &address) { pointer in
-            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                Darwin.bind(descriptor, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
+    func test_simultaneousListenersUseDistinctPorts() throws {
+        let first = BusyLightRESTServer { _ in .text(statusCode: 200, body: "first") }
+        let second = BusyLightRESTServer { _ in .text(statusCode: 200, body: "second") }
+        defer {
+            first.stop()
+            second.stop()
         }
-        XCTAssertEqual(bindResult, 0)
+        let firstPort = try start(first)
+        let secondPort = try start(second)
+        XCTAssertNotEqual(firstPort, secondPort)
+    }
 
-        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-        let nameResult = withUnsafeMutablePointer(to: &address) { pointer in
-            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                getsockname(descriptor, $0, &length)
-            }
+    private func start(_ server: BusyLightRESTServer) throws -> UInt16 {
+        let ready = expectation(description: "REST server ready")
+        server.onStateChange = { running, error in
+            XCTAssertNil(error)
+            if running || error != nil { ready.fulfill() }
         }
-        XCTAssertEqual(nameResult, 0)
-        return Int(UInt16(bigEndian: address.sin_port))
+        server.start(on: .any)
+        wait(for: [ready], timeout: 2)
+        let port = try XCTUnwrap(server.boundPort)
+        XCTAssertNotEqual(port, 0)
+        return port
     }
 }

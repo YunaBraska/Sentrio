@@ -34,14 +34,21 @@ final class BusyLightRESTServer {
         self.requestHandler = requestHandler
     }
 
-    func start(port: Int) {
-        stop()
+    var boundPort: UInt16? {
+        listener?.port?.rawValue
+    }
 
+    func start(port: Int) {
         guard (1 ... 65535).contains(port), let nwPort = NWEndpoint.Port(rawValue: UInt16(port)) else {
+            stop()
             notifyState(running: false, error: "Invalid port \(port)")
             return
         }
+        start(on: nwPort)
+    }
 
+    func start(on nwPort: NWEndpoint.Port) {
+        stop()
         do {
             let parameters = NWParameters.tcp
             parameters.allowLocalEndpointReuse = true

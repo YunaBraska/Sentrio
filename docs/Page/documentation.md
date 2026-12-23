@@ -16,6 +16,6 @@ description: Help for routing, BusyLight automation and saved settings.
     <li><a href="{{ '/help/index.html' | relative_url }}">Use Sentrio</a><p>Set device priorities, choose input behavior and recognise routes in the menu bar.</p></li>
     <li><a href="{{ '/help/index.html#busylight' | relative_url }}">BusyLight</a><p>Use rules or direct control to show the state that matters.</p></li>
     <li><a href="{{ '/help/index.html#settings-and-backup' | relative_url }}">Settings and backup</a><p>Keep a known-good setup and move it to another Mac.</p></li>
-    <li><a href="{{ '/install.html' | relative_url }}">Install and update</a><p>Choose Homebrew, a signed download or the App Store when it becomes available.</p></li>
+    <li><a href="{{ '/install.html' | relative_url }}">Download Sentrio</a><p>Use Homebrew, OpenDMG or GitHub.</p></li>
   </ul>
 </section>

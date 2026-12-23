@@ -1,4 +1,5 @@
 name: "📤 CD · Distribution"
+run-name: 📤 Distribution · ${{ inputs.target || 'All stores' }} · ${{ github.event.release.tag_name || inputs.version }}
 
 on:
   release:
@@ -18,8 +19,9 @@ permissions:
 
 jobs:
   apple:
+    name: 🍎 Apple
     if: (github.event_name == 'release' && !github.event.release.prerelease && github.event.release.author.login == 'nanonative-release-publisher[bot]') || (github.ref == 'refs/heads/main' && inputs.target == 'macos')
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_delivery.yml@56aa833d2e0a934968fbafe9413c6c25d842e754
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_delivery.yml@ef1397a016478cbfb2ff41c2749cc6ee9d56377b
     with:
       mode: distribution
       version: ${{ github.event.release.tag_name || inputs.version }}

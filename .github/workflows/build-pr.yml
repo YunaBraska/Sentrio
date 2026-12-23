@@ -1,4 +1,5 @@
 name: "🔍 CI · Pull Request"
+run-name: ${{ github.event_name == 'workflow_dispatch' && '🧪 Manual build' || github.event.pull_request.draft && '📝 Draft' || '🔍 PR' }} · ${{ github.event.pull_request.title || github.ref_name }}
 
 on:
   # Main requires this check on every PR. A path filter leaves it pending.
@@ -16,20 +17,23 @@ concurrency:
 
 jobs:
   scope:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_changes.yml@8b16fd5c026ad90c90c6a5c8ec26b937259c018a
+    name: "${{ github.event_name == 'pull_request' && format('🔎 PR #{0}', github.event.number) || '🧪 Manual' }}"
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_changes.yml@ef1397a016478cbfb2ff41c2749cc6ee9d56377b
 
   build:
+    name: 🧪 ${{ contains(needs.scope.outputs.required, 'build') && join(fromJSON(needs.scope.outputs.required), ' + ') || 'Build and test' }}
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.required || '[]'), 'build')
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@8b16fd5c026ad90c90c6a5c8ec26b937259c018a
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@ef1397a016478cbfb2ff41c2749cc6ee9d56377b
 
   ci:
-    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'CI' || 'Verification' }}
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'CI' || '🧪 Verification' }}
     needs: [scope, build]
     if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - uses: YunaBraska/YunaBraska/.github/actions/app-check@8b16fd5c026ad90c90c6a5c8ec26b937259c018a
+      - name: 🛡️ Verify · ${{ join(fromJSON(needs.scope.outputs.required || '[]'), ' + ') || 'scope unavailable' }}
+        uses: YunaBraska/YunaBraska/.github/actions/app-check@8b16fd5c026ad90c90c6a5c8ec26b937259c018a
         with:
           results: ${{ toJSON(needs) }}

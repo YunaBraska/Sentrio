@@ -1,4 +1,5 @@
 name: "🔄 CD · Snapshot"
+run-name: 🔄 Snapshot · ${{ github.event.head_commit.message || github.ref_name }}
 
 on:
   push:
@@ -21,7 +22,8 @@ concurrency:
 
 jobs:
   snapshot:
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@56aa833d2e0a934968fbafe9413c6c25d842e754
+    name: 🔄 Snapshot
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@ef1397a016478cbfb2ff41c2749cc6ee9d56377b
     with:
       mode: snapshot
       app_store_app_name: Sentrio

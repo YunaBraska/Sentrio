@@ -1,5 +1,6 @@
 # yuna-release: true
 name: "🏷️ CD · Release"
+run-name: ${{ inputs.macos_preflight && '🧪 Preflight' || '🏷️ Release' }} · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
@@ -23,6 +24,7 @@ concurrency:
 
 jobs:
   delivery:
+    name: ${{ inputs.macos_preflight && '🧪 Preflight' || '🏷️ Release' }}
     uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@56aa833d2e0a934968fbafe9413c6c25d842e754
     with:
       mode: ${{ inputs.macos_preflight && 'preflight' || 'release' }}

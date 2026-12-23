@@ -32,10 +32,7 @@ A lightweight macOS menu bar app that keeps your audio routing and BusyLight beh
 4. Direct releases are Developer-ID signed and notarized. Sentrio checks its signed update feed automatically and asks before installing an update.
 
 ### Homebrew
-```bash
-brew tap yunabraska/tap
-brew install --cask sentrio
-```
+Follow the [Homebrew installation instructions](https://yunabraska.github.io/Sentrio/install.html#homebrew).
 
 ## Build from source
 

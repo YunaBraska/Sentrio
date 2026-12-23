@@ -13,8 +13,8 @@ description: Install Sentrio from Homebrew or a signed direct macOS download.
 
 <section id="homebrew" class="install-step">
   <h2>{% include distribution-icon.html channel="homebrew" %} Homebrew for macOS</h2>
-  <p>Install the Sentrio cask by its full name.</p>
   <pre><code>brew install --cask yunabraska/tap/sentrio</code></pre>
+  <p>Can’t find the app? <a href="https://github.com/YunaBraska/homebrew-tap#homebrew-cannot-find-the-app">Check which package list Homebrew uses</a>.</p>
 </section>
 
 <section class="install-step">

@@ -18,13 +18,13 @@ concurrency:
 jobs:
   scope:
     name: "${{ github.event_name == 'pull_request' && format('🔎 PR #{0}', github.event.number) || '🧪 Manual' }}"
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_changes.yml@5e1ab567cbd4644e4bc04e17a5099c72e3f9ba51
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_app_changes.yml@90f121934e07b1f01db1d696466df8c71463e988
 
   build:
     name: 🧪 ${{ contains(needs.scope.outputs.required, 'build') && join(fromJSON(needs.scope.outputs.required), ' + ') || 'Build and test' }}
     needs: scope
     if: contains(fromJSON(needs.scope.outputs.required || '[]'), 'build')
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@5e1ab567cbd4644e4bc04e17a5099c72e3f9ba51
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_build_common.yml@90f121934e07b1f01db1d696466df8c71463e988
 
   ci:
     name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'CI' || '🧪 Verification' }}
@@ -34,6 +34,6 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: 🛡️ Verify · ${{ join(fromJSON(needs.scope.outputs.required || '[]'), ' + ') || 'scope unavailable' }}
-        uses: YunaBraska/YunaBraska/.github/actions/app-check@5e1ab567cbd4644e4bc04e17a5099c72e3f9ba51
+        uses: YunaBraska/YunaBraska/.github/actions/app-check@90f121934e07b1f01db1d696466df8c71463e988
         with:
           results: ${{ toJSON(needs) }}

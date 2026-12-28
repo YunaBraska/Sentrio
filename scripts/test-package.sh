@@ -189,7 +189,7 @@ grep -q '^stapler validate .*\.app$' "${PACKAGE_TEST_LOG}"
 grep -q '^stapler validate .*\.dmg$' "${PACKAGE_TEST_LOG}"
 test -f dist/Sentrio-1.2.3.zip
 test -f dist/Sentrio-1.2.3.dmg
-test -f dist/appcast.xml
+test -f dist/appcast-v2.xml
 test -d dist/Sentrio.app/Contents/Frameworks/Sparkle.framework
 test -f dist/Sentrio.app/Contents/Resources/PrivacyInfo.xcprivacy
 test ! -e dist/Sentrio.app/Contents/Resources/container-migration.plist
@@ -198,11 +198,8 @@ test -f dist/Sentrio.app/Contents/Resources/en.lproj/InfoPlist.strings
 grep -q '<string>public.app-category.utilities</string>' dist/Sentrio.app/Contents/Info.plist
 grep -q '<key>SUFeedURL</key>' dist/Sentrio.app/Contents/Info.plist
 grep -q '<string>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</string>' dist/Sentrio.app/Contents/Info.plist
-grep -q '^appcast dist/appcast.xml$' "${PACKAGE_TEST_LOG}"
+grep -q '^appcast dist/appcast-v2.xml$' "${PACKAGE_TEST_LOG}"
 grep -q '^verify appcast$' "${PACKAGE_TEST_LOG}"
-test "$(plutil -extract SUFeedURL raw -o - "$info")" = 'https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast.xml'
-MACOS_UPDATE_BRIDGE_SIGNER="$tmp/sign_update" sh "${root}/scripts/package.sh" 1.2.3
-test -x "$tmp/sign_update"
 test "$(plutil -extract SUFeedURL raw -o - "$info")" = 'https://github.com/YunaBraska/Sentrio/releases/latest/download/appcast-v2.xml'
 
 : > "${PACKAGE_TEST_LOG}"
@@ -213,7 +210,7 @@ if sh "${root}/scripts/package.sh" 1.2.3; then
 fi
 test ! -f dist/Sentrio-1.2.3.zip
 test ! -f dist/Sentrio-1.2.3.dmg
-test ! -f dist/appcast.xml
+test ! -f dist/appcast-v2.xml
 
 : > "${PACKAGE_TEST_LOG}"
 unset PACKAGE_TEST_FAIL MACOS_NOTARY_PROFILE MACOS_UPDATE_PRIVATE_KEY MACOS_UPDATE_PUBLIC_KEY
@@ -221,7 +218,7 @@ export MACOS_SIGNING_IDENTITY='-'
 sh "${root}/scripts/package.sh" 1.2.3
 test -f dist/Sentrio-1.2.3.zip
 test -f dist/Sentrio-1.2.3.dmg
-test ! -f dist/appcast.xml
+test ! -f dist/appcast-v2.xml
 if grep -q '<key>SUFeedURL</key>' dist/Sentrio.app/Contents/Info.plist; then
   printf '%s\n' 'An ad-hoc build configured automatic updates.' >&2
   exit 1

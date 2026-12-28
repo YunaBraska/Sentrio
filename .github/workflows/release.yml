@@ -25,7 +25,7 @@ concurrency:
 jobs:
   delivery:
     name: ${{ inputs.macos_preflight && '🧪 Preflight' || '🏷️ Release' }}
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@ef6a515de7495f4026a95ad52f01244eff3e36d7
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_swift_release.yml@5e1ab567cbd4644e4bc04e17a5099c72e3f9ba51
     with:
       mode: ${{ inputs.macos_preflight && 'preflight' || 'release' }}
       force: ${{ inputs.force }}
